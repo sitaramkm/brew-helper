@@ -100,18 +100,71 @@ do_prune() {
   hr
 }
 
+do_list() {
+  require_brew
+  
+  # Get user-installed formulae (leaves = not dependencies)
+  local formulae
+  formulae="$(brew leaves 2>/dev/null | sort)"
+  local formulae_count
+  formulae_count="$(echo "$formulae" | grep -c . || echo 0)"
+  
+  # Get installed casks
+  local casks
+  casks="$(brew list --cask 2>/dev/null | sort)"
+  local casks_count
+  casks_count="$(echo "$casks" | grep -c . || echo 0)"
+  
+  # Get tapped repositories
+  local taps
+  taps="$(brew tap 2>/dev/null | sort)"
+  local taps_count
+  taps_count="$(echo "$taps" | grep -c . || echo 0)"
+  
+  echo "User-installed Homebrew packages"
+  hr
+  
+  echo
+  printf "Formulae (%s):\n" "$formulae_count"
+  if [[ "$formulae_count" -gt 0 ]]; then
+    echo "$formulae" | sed 's/^/  /'
+  else
+    echo "  (none)"
+  fi
+  
+  echo
+  printf "Casks (%s):\n" "$casks_count"
+  if [[ "$casks_count" -gt 0 ]]; then
+    echo "$casks" | sed 's/^/  /'
+  else
+    echo "  (none)"
+  fi
+  
+  echo
+  printf "Taps (%s):\n" "$taps_count"
+  if [[ "$taps_count" -gt 0 ]]; then
+    echo "$taps" | sed 's/^/  /'
+  else
+    echo "  (none)"
+  fi
+  
+  hr
+}
+
 usage() {
   cat <<EOF
 Usage: $(basename "$0") <command>
 
 Commands:
   disk     Show Homebrew disk usage and potential cleanup savings (dry run).
+  list     List user-installed formulae (no dependencies), casks, and taps.
   update   Update, upgrade, autoremove, cleanup (-s), then summarize.
   prune    Aggressive cleanup (no upgrades): autoremove, cleanup (-s), prune-prefix,
            then summarize reclaimed space.
 
 Examples:
   $(basename "$0") disk
+  $(basename "$0") list
   $(basename "$0") update
   $(basename "$0") prune
 EOF
@@ -121,6 +174,7 @@ main() {
   local cmd="${1:-}"
   case "$cmd" in
     disk)   report_disk ;;
+    list)   do_list ;;
     update) do_update ;;
     prune)  do_prune ;;
     -h|--help|"") usage ;;
@@ -129,4 +183,3 @@ main() {
 }
 
 main "$@"
-

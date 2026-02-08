@@ -29,6 +29,9 @@ Run the helper with one of the subcommands:
 # Inspect disk usage and potential cleanup savings
 ./brew-helper.sh disk
 
+# List user-installed packages (formulae, casks, taps)
+./brew-helper.sh list
+
 # Update packages, remove stale versions and clean up disk space
 ./brew-helper.sh update
 
